@@ -1,3 +1,4 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
 
 async function connectDB(uri) {
@@ -5,8 +6,11 @@ async function connectDB(uri) {
     throw new Error('A MongoDB connection URI is required');
   }
 
-  mongoose.set('strictQuery', true);
+  if (uri.startsWith('mongodb+srv://')) {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+  }
 
+  mongoose.set('strictQuery', true);
   const connection = await mongoose.connect(uri);
   return connection;
 }
