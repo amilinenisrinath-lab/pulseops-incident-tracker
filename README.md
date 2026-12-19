@@ -196,17 +196,12 @@ During development in VS Code, I used the **Code0 (`frigga.code0`)** extension (
    - **Independent verification:** Verified `AppError` parameter ordering and aligned Zod v4 error handling (`result.error.issues`) in `validate.middleware.js`.
    - **Outcome:** Consistent JSON error responses across `400`, `404`, and `409` cases.
 
-3. **[TODO tomorrow morning with CodeZero: e.g., Error Middleware & Edge-Case Review]**
-   - **How Code0 helped:** [Fill in after running Activity #3 in CodeZero]
-   - **Independent verification:** [Fill in what you tested/verified]
-   - **Outcome:** [Fill in result]
+3. **Backend Search & Status Validation Edge-Case Fixes (`backend/src/services/incident.service.js`)**
+   - **How Code0 helped:** Audited `listIncidents` and `updateIncidentStatus`, identified unescaped regex metacharacters in keyword search, and added a `typeof nextStatus !== 'string' || !nextStatus.trim()` guard plus regex escaping (`search.trim().replace(...)`).
+   - **Independent verification:** Reviewed the diff via `git diff` and re-ran `npm test` (5/5 integration tests passing) to confirm status transitions and search queries work safely.
+   - **Outcome:** Eliminated potential `500 Invalid regular expression` crashes on special-character searches like `[` or `(`.
 
-4. **[TODO tomorrow morning with CodeZero: e.g., Frontend Component & Accessibility Review]**
-   - **How Code0 helped:** [Fill in after running Activity #4 in CodeZero]
-   - **Independent verification:** [Fill in what you tested in the browser]
-   - **Outcome:** [Fill in result]
-
-5. **[TODO tomorrow morning with CodeZero: e.g., Additional Service Integration Tests]**
-   - **How Code0 helped:** [Fill in after running Activity #5 in CodeZero]
-   - **Independent verification:** [Ran `npm test` and verified all suites pass]
-   - **Outcome:** [Fill in final test count]
+4. **Frontend UX, Debounced Search & Busy-State Review (`DashboardPage.jsx`, `IncidentDetailPage.jsx`, `index.css`)**
+   - **How Code0 helped:** Suggested debounced search (`300ms`), loading-disabled Search button, separate `transitionBusy`/`commentBusy` button states, empty timeline fallback, and `.input-error` highlight styling.
+   - **Independent verification:** Checked `git diff` and ran `npm run build`, caught a partial JSX edit in `DashboardPage.jsx` where the AI hit the daily API cap mid-edit, fixed the JSX and `busy` state references, and verified `vite build` (`958ms`) succeeded cleanly.
+   - **Outcome:** Clean production build with improved loading states, validation feedback, and debounced search.

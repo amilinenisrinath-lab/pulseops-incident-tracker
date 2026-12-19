@@ -23,8 +23,9 @@ async function listIncidents({ status, severity, serviceId, search, page = 1, li
   if (status) query.status = status;
   if (severity) query.severity = severity;
   if (serviceId) query.serviceId = serviceId;
-  if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
+  if (search && typeof search === 'string' && search.trim()) {
+    const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escapedSearch, 'i');
     query.$or = [{ title: regex }, { incidentKey: regex }, { description: regex }];
   }
 
@@ -86,6 +87,10 @@ async function updateIncidentStatus(incidentId, nextStatus, options = {}) {
   const incident = await Incident.findById(incidentId);
   if (!incident) {
     throw new AppError(`Incident not found: ${incidentId}`, 404, 'NOT_FOUND');
+  }
+
+  if (typeof nextStatus !== 'string' || !nextStatus.trim()) {
+    throw new AppError('Invalid status value', 400, 'INVALID_STATUS');
   }
 
   if (!Object.prototype.hasOwnProperty.call(ALLOWED_TRANSITIONS, nextStatus)) {

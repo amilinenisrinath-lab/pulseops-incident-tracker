@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { extractErrorMessage, incidentApi, serviceApi } from '../api/client';
 import { SeverityBadge, StatusBadge } from '../components/Badges';
@@ -21,6 +21,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const isFirstRender = useRef(true);
 
   async function loadData(activeFilters = filters) {
     setLoading(true);
@@ -48,6 +49,17 @@ export default function DashboardPage() {
     loadData(filters);
   }, [filters.status, filters.severity, filters.serviceId]);
 
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      loadData(filters);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters.search]);
+
   function handleSearchSubmit(e) {
     e.preventDefault();
     loadData(filters);
@@ -65,26 +77,33 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {error && <div className="alert-error">{error}</div>}
+      {error && (
+        <div className="alert-error" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>{error}</span>
+          <button type="button" className="btn" style={{ padding: '2px 8px' }} onClick={() => setError('')}>
+            &times;
+          </button>
+        </div>
+      )}
 
       <div className="kpi-grid">
         <div className="card">
           <div className="kpi-label">Open Incidents</div>
-          <div className="kpi-value">{metrics ? metrics.totalOpen : '—'}</div>
+          <div className="kpi-value">{metrics ? metrics.totalOpen : '--'}</div>
         </div>
         <div className="card">
           <div className="kpi-label">Active SEV-1</div>
           <div className="kpi-value" style={{ color: metrics?.sev1Open > 0 ? '#fca5a5' : 'inherit' }}>
-            {metrics ? metrics.sev1Open : '—'}
+            {metrics ? metrics.sev1Open : '--'}
           </div>
         </div>
         <div className="card">
           <div className="kpi-label">MTTR (Resolved)</div>
-          <div className="kpi-value">{metrics ? `${metrics.mttrMinutes}m` : '—'}</div>
+          <div className="kpi-value">{metrics ? `${metrics.mttrMinutes}m` : '--'}</div>
         </div>
         <div className="card">
           <div className="kpi-label">Services Impacted</div>
-          <div className="kpi-value">{metrics ? metrics.impactedServices : '—'}</div>
+          <div className="kpi-value">{metrics ? metrics.impactedServices : '--'}</div>
         </div>
       </div>
 
@@ -129,7 +148,9 @@ export default function DashboardPage() {
               <option key={s._id} value={s._id}>{s.name}</option>
             ))}
           </select>
-          <button type="submit" className="btn">Search</button>
+          <button type="submit" className="btn" disabled={loading}>
+            {loading ? 'Loading...' : 'Search'}
+          </button>
         </form>
 
         {loading ? (
