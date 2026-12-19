@@ -4,6 +4,14 @@ PulseOps is a full-stack MERN application built for engineering and DevOps teams
 
 ---
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://pulseops-incident-tracker-mu.vercel.app
+- **Backend API Health (Render):** https://pulseops-api-ij9u.onrender.com/api/health
+- *(Note: The backend runs on Render's free tier and spins down when idle, so the first request after inactivity may take ~30–50 seconds to wake up.)*
+
+---
+
 ## Problem Statement
 
 During production outages, small engineering teams often lose visibility across scattered chat threads and ad-hoc spreadsheets. PulseOps centralizes incident lifecycle tracking, enforces valid status transitions on the server, calculates MTTR from resolved incidents, and dynamically computes service health (`Healthy`, `Degraded`, `Outage`) from active incidents.
